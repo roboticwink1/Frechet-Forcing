@@ -1,0 +1,2593 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Fréchet Forcing trains long-horizon streaming video world models from short clips using Fréchet-distance objectives against real data — requiring no teacher, no online critic, and no long videos."
+    />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>Fréchet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models from Short Clips</title>
+    <style>
+:root {
+  --background: #f6f5f1;
+  --surface: #fff;
+  --surface-soft: #efeee9;
+  --text: #17211d;
+  --text-soft: #5e6862;
+  --line: #d9dcd7;
+  --green: #214d3a;
+  --green-soft: #e7efe9;
+  --accent: #dff5a2;
+  --navy: #1d4870;
+  --navy-soft: #eaf0f6;
+  --terra: #b5583a;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", Times, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--text);
+  background: var(--background);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0.002em;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--accent);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.page-width {
+  width: min(1240px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: 105px;
+}
+
+/* HEADER */
+.site-header {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 70px;
+  padding: 0 max(32px, calc((100vw - 1240px) / 2));
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.site-header.scrolled {
+  border-color: rgba(23, 33, 29, 0.1);
+  background: rgba(246, 245, 241, 0.92);
+  backdrop-filter: blur(14px);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.wordmark-mark {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border: 4px solid var(--green);
+  border-radius: 4px;
+  transform: rotate(12deg);
+}
+
+.site-header nav {
+  display: flex;
+  gap: 28px;
+}
+
+.site-header nav a {
+  position: relative;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.site-header nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 1px;
+  background: var(--green);
+  content: "";
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.site-header nav a:hover,
+.site-header nav a.active {
+  color: var(--text);
+}
+
+.site-header nav a:hover::after,
+.site-header nav a.active::after {
+  transform: scaleX(1);
+}
+
+.header-link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.menu-button,
+.mobile-menu {
+  display: none;
+}
+
+/* HERO */
+.hero {
+  display: grid;
+  grid-template-columns: 0.98fr 1.02fr;
+  gap: clamp(44px, 5.5vw, 80px);
+  align-items: center;
+  min-height: 100vh;
+  padding-block: 112px 70px;
+}
+
+.paper-label,
+.section-label {
+  margin: 0;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hero h1 {
+  max-width: 660px;
+  margin: 16px 0 22px;
+  font-size: clamp(38px, 4.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.hero h1 span {
+  display: block;
+  color: var(--green);
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 4px;
+}
+
+.hero-summary {
+  max-width: 610px;
+  margin: 0 0 26px;
+  color: var(--text-soft);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.hero-summary strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #bfc5c1;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.button:hover {
+  border-color: var(--green);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+.button.primary {
+  color: white;
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.button.primary:hover {
+  background: #163b2c;
+}
+
+.availability {
+  margin-left: 6px;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 11px;
+  border-bottom: 1px dashed rgba(33, 77, 58, 0.4);
+}
+
+.availability:hover {
+  border-bottom-style: solid;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.hero-stats strong {
+  display: block;
+  color: var(--green);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.hero-stats span {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.hero-demo {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 22px 60px rgba(33, 47, 40, 0.1);
+}
+
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 2px 11px 6px;
+  flex-wrap: wrap;
+}
+
+.demo-toolbar > span {
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.segmented-control {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.segmented-control button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #747d77;
+  cursor: pointer;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.segmented-control button.active {
+  color: var(--text);
+  background: white;
+  box-shadow: 0 1px 4px rgba(23, 33, 29, 0.09);
+}
+
+.hero-video-frame {
+  overflow: hidden;
+  aspect-ratio: 968 / 728;
+  border-radius: 14px;
+  background: #17211d;
+}
+
+.hero-video-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.2s ease;
+}
+
+.hero-video-frame.switching video {
+  opacity: 0;
+}
+
+.demo-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 5px 2px;
+}
+
+.demo-caption strong {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.demo-caption span {
+  color: #7a827d;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: right;
+}
+
+/* OVERVIEW */
+.overview {
+  border-top: 1px solid var(--line);
+}
+
+.overview-content {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 9%;
+  margin-top: 22px;
+  margin-bottom: 56px;
+}
+
+.overview h2,
+.section-heading h2,
+.citation h2 {
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 52px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.overview-text {
+  color: #4f5a54;
+  font-size: 15.5px;
+  line-height: 1.72;
+}
+
+.overview-text p {
+  margin: 0 0 18px;
+}
+
+.overview-text strong {
+  color: var(--text);
+}
+
+.teaser-figure {
+  margin-top: 16px;
+}
+
+/* DEMOS & RESULTS SECTIONS */
+.demos,
+.results {
+  border-block: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.section-heading {
+  display: grid;
+  grid-template-columns: 1fr 0.7fr;
+  gap: 8%;
+  align-items: end;
+  margin-bottom: 46px;
+}
+
+.section-heading h2 {
+  margin-top: 10px;
+}
+
+.section-heading > p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.filter-tabs,
+.result-tabs,
+.view-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.filter-tabs button,
+.result-tabs button,
+.view-mode-tabs button {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 6px;
+  color: #69726d;
+  cursor: pointer;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.filter-tabs button.active,
+.result-tabs button.active {
+  color: white;
+  background: var(--green);
+}
+
+.view-mode-tabs button.active {
+  color: var(--text);
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.text-button {
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid #9ba39e;
+  cursor: pointer;
+  background: transparent;
+  font-size: 12px;
+}
+
+.text-button:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* GALLERY */
+.video-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  cursor: zoom-in;
+  background: #17211d;
+  border: 1px solid rgba(23, 33, 29, 0.1);
+  animation: item-in 0.4s both;
+  animation-delay: calc(var(--index, 0) * 35ms);
+}
+
+.gallery-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.35s ease,
+    filter 0.35s ease;
+}
+
+.gallery-item:hover video,
+.gallery-item:focus video {
+  filter: brightness(0.88);
+  transform: scale(1.02);
+}
+
+.gallery-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(16, 23, 20, 0.72);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  pointer-events: none;
+}
+
+.gallery-item-meta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 40px 14px 12px;
+  color: white;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(8, 15, 11, 0.86));
+  transition: opacity 0.25s ease;
+}
+
+.gallery-item-meta div {
+  display: grid;
+  gap: 2px;
+}
+
+.gallery-item-meta span {
+  opacity: 0.78;
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+
+.gallery-item-meta strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gallery-item-meta i {
+  font-style: normal;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.gallery-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  margin-top: 32px;
+}
+
+.gallery-footer > span {
+  color: #6e7772;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+/* 3x3 GRIDS VIEW */
+.grids-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.grids-list.single-grid {
+  grid-template-columns: 1fr;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.grid-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(23, 33, 29, 0.05);
+}
+
+.grid-card video {
+  width: 100%;
+  aspect-ratio: 968 / 728;
+  border-radius: 10px;
+  background: #17211d;
+}
+
+.grid-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px 2px;
+}
+
+.grid-card-meta strong {
+  font-size: 14px;
+}
+
+.grid-card-meta span {
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+/* FIGURES */
+.paper-figure {
+  margin: 0;
+}
+
+.paper-figure > button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: clamp(14px, 2.4vw, 32px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: zoom-in;
+  background: white;
+}
+
+.paper-figure > button img {
+  width: 100%;
+  transition: transform 0.25s ease;
+}
+
+.paper-figure > button:hover img {
+  transform: scale(1.005);
+}
+
+.paper-figure > button span {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.paper-figure figcaption {
+  max-width: 1020px;
+  margin: 14px auto 0;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.paper-figure figcaption strong {
+  color: var(--text);
+}
+
+/* METHOD SECTION */
+.equation-banner {
+  padding: 26px 32px;
+  margin-bottom: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.eq-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-family: var(--serif);
+  font-size: 24px;
+}
+
+.eq-lhs,
+.eq-plus {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.eq-term {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--background);
+}
+
+.eq-term strong {
+  color: var(--green);
+  font-size: 22px;
+}
+
+.eq-term small {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-soft);
+}
+
+.eq-note {
+  max-width: 780px;
+  margin: 16px auto 0;
+  color: var(--text-soft);
+  font-size: 13.5px;
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.method-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.method-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.method-card h3 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.method-card p {
+  margin: 0 0 14px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.method-equation {
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--text);
+}
+
+.method-highlight {
+  margin-top: auto !important;
+  margin-bottom: 0 !important;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px !important;
+}
+
+.method-highlight strong {
+  color: var(--text);
+}
+
+.method-bottom {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 20px;
+}
+
+.code-panel,
+.comparison-panel {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.panel-tag {
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.code-panel pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: #26322d;
+}
+
+.c-comment {
+  color: #3a8080;
+}
+
+.c-fn {
+  color: #cc257c;
+  font-weight: 500;
+}
+
+/* TABLES */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.comparison-table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.comparison-table th:first-child,
+.comparison-table td:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.comparison-table thead th {
+  background: rgba(239, 238, 233, 0.5);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.comparison-table .col-ours {
+  background: var(--green-soft);
+  color: var(--text);
+}
+
+.mark-yes {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.mark-no {
+  color: #9ba39e;
+}
+
+/* RESULTS VIEWER */
+.result-viewer {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: white;
+}
+
+.result-viewer-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.result-tabs {
+  width: fit-content;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.result-pane {
+  display: none;
+  padding: 28px;
+}
+
+.result-pane.active {
+  display: block;
+}
+
+.pane-intro {
+  margin-bottom: 20px;
+}
+
+.pane-intro h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.pane-intro p {
+  max-width: 880px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+}
+
+.data-table thead th {
+  border-bottom: 2px solid var(--line);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(246, 245, 241, 0.6);
+}
+
+.data-table .group-row td {
+  padding-top: 14px;
+  padding-bottom: 6px;
+  background: #f4f7f5;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.data-table .gt-row td {
+  color: #7d8580;
+  font-size: 12.5px;
+}
+
+.data-table .ours-row td {
+  background: var(--green-soft);
+  color: var(--text);
+}
+
+/* METHOD NOTES / ANALYSIS NOTES */
+.method-notes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  margin-top: 46px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.method-notes p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.method-notes strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 14.5px;
+}
+
+/* CITATION & FOOTER */
+.citation {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.citation-copy {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.citation h2 {
+  margin-top: 7px;
+  font-size: 36px;
+}
+
+.citation pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #3f4b45;
+  background: var(--surface-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+footer {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding-block: 45px;
+  border-top: 1px solid var(--line);
+}
+
+footer p {
+  margin: 8px 0 0;
+  color: #7a827d;
+  font-size: 12px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 22px;
+  font-size: 12.5px;
+}
+
+.footer-links a:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+/* MODALS */
+.media-modal,
+.figure-modal {
+  position: fixed;
+  width: min(1020px, calc(100% - 50px));
+  max-width: none;
+  max-height: calc(100vh - 50px);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 14px;
+  color: white;
+  background: #101714;
+  box-shadow: 0 35px 90px rgba(0, 0, 0, 0.45);
+}
+
+.media-modal[open],
+.figure-modal[open] {
+  animation: modal-in 0.25s ease both;
+}
+
+.media-modal::backdrop,
+.figure-modal::backdrop {
+  background: rgba(10, 15, 13, 0.82);
+  backdrop-filter: blur(9px);
+}
+
+.media-modal video {
+  width: 100%;
+  max-height: calc(100vh - 110px);
+  border-radius: 14px 14px 0 0;
+  background: #0b100e;
+}
+
+.modal-close,
+.modal-nav {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  background: #1c2822;
+}
+
+.modal-close {
+  top: -14px;
+  right: -14px;
+  font-size: 22px;
+}
+
+.modal-nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.modal-nav.previous {
+  left: -56px;
+}
+
+.modal-nav.next {
+  right: -56px;
+}
+
+.modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #141d19;
+  border-radius: 0 0 14px 14px;
+}
+
+.modal-meta span {
+  color: #9ca8a2;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.modal-meta strong {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.figure-modal {
+  width: min(1380px, calc(100% - 60px));
+  padding: 20px;
+  background: white;
+}
+
+.figure-modal img {
+  width: 100%;
+  max-height: calc(100vh - 90px);
+  object-fit: contain;
+}
+
+.toast {
+  position: fixed;
+  z-index: 1000;
+  bottom: 24px;
+  left: 50%;
+  padding: 10px 16px;
+  border-radius: 6px;
+  color: white;
+  background: var(--text);
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
+  transition-delay: calc(var(--delay, 0) * 90ms);
+}
+
+.reveal[data-delay="1"] {
+  --delay: 1;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1040px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    min-height: auto;
+  }
+
+  .method-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .method-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .method-notes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grids-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .page-width {
+    width: min(680px, calc(100% - 36px));
+  }
+
+  .section {
+    padding-block: 80px;
+  }
+
+  .site-header {
+    grid-template-columns: 1fr auto;
+    padding-inline: 18px;
+  }
+
+  .site-header nav,
+  .header-link {
+    display: none;
+  }
+
+  .menu-button {
+    display: grid;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+    padding: 11px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--surface);
+  }
+
+  .menu-button span {
+    display: block;
+    height: 1px;
+    background: var(--text);
+    transition: transform 0.2s ease;
+  }
+
+  .menu-button[aria-expanded="true"] span:first-child {
+    transform: translateY(3px) rotate(45deg);
+  }
+
+  .menu-button[aria-expanded="true"] span:last-child {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    z-index: 90;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 85px 20px 20px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(246, 245, 241, 0.98);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+    backdrop-filter: blur(12px);
+  }
+
+  .mobile-menu.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .mobile-menu a {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .overview-content,
+  .section-heading {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .video-gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .method-notes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-width {
+    width: calc(100% - 24px);
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .video-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-nav {
+    top: auto;
+    bottom: -53px;
+  }
+
+  .modal-nav.previous {
+    left: calc(50% - 49px);
+  }
+
+  .modal-nav.next {
+    right: calc(50% - 49px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anon-banner {
+  margin: 0;
+  background: #1c1b19;
+  color: #f4f1ea;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 8px 16px;
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="site-header" data-header>
+      <a class="wordmark" href="#top" aria-label="Fréchet Forcing home">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        Fréchet Forcing
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#demos">Demos</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#analysis">Analysis</a>
+      </nav>
+      <a class="header-link" href="https://github.com/roboticwink1/Frechet-Forcing">Code</a>
+      <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <div class="mobile-menu" aria-hidden="true">
+      <a href="#overview">Overview</a>
+      <a href="#demos">Demos</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Analysis</a>
+    </div>
+
+    <main id="top">
+      <!-- HERO SECTION -->
+      <section class="hero page-width">
+        <div class="hero-copy reveal">
+          <p class="paper-label">ZiYueXuan</p>
+          <h1>
+            <span>Fréchet Forcing:</span>
+            Distribution-Level Supervision for Long-Horizon Streaming World Models from Short Clips
+          </h1>
+          <p class="hero-summary">
+            Fine-tuning streaming video world models on their own rollouts against real-data
+            Fréchet statistics — sustaining coherent 4,000+ frame rollouts from 381-frame
+            training clips with <strong>no teacher</strong>, <strong>no online critic</strong>,
+            and <strong>no long videos</strong>.
+          </p>
+
+          <div class="link-row">
+            <a class="button primary" href="#demos">Watch demos</a>
+            <a class="button" href="https://github.com/roboticwink1/Frechet-Forcing">View code</a>
+          </div>
+
+          <div class="hero-stats" aria-label="Key highlights">
+            <div>
+              <strong>4,000+</strong>
+              <span>Stable frames (&gt;10× training horizon)</span>
+            </div>
+            <div>
+              <strong>2</strong>
+              <span>Backbones: MiniWorld-1B and LingBot-World 2.0</span>
+            </div>
+            <div>
+              <strong>2,013 → 72.5</strong>
+              <span>Final-bin FVD on MiniWorld · DROID</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-demo reveal" data-delay="1">
+          <div class="demo-toolbar">
+            <span id="hero-toolbar-label">Long-horizon 3×3 streaming rollouts</span>
+            <div class="segmented-control" role="group" aria-label="Choose hero demo">
+              <button class="active" type="button" data-hero-demo="droid_4k">DROID · 4,001f</button>
+              <button type="button" data-hero-demo="sekai_4k">Sekai · 4,001f</button>
+              <button type="button" data-hero-demo="droid_60s">DROID · 60s</button>
+              <button type="button" data-hero-demo="sekai_60s">Sekai · 60s</button>
+              <button type="button" data-hero-demo="lingbot">LingBot · Sekai</button>
+            </div>
+          </div>
+          <div class="hero-video-frame">
+            <video
+              id="hero-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              controls
+              preload="metadata"
+              src="droid_demo/grid_ultra_4001f_set1.mp4"
+            ></video>
+          </div>
+          <div class="demo-caption">
+            <strong id="hero-video-title">Action-conditioned robot manipulation (DROID)</strong>
+            <span id="hero-video-meta">Nine 4,001-frame (~4.2 min) rollouts from a single real frame</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERVIEW SECTION -->
+      <section class="overview section page-width" id="overview">
+        <div class="section-label reveal">Overview</div>
+        <div class="overview-content">
+          <h2 class="reveal">Long-horizon stability without a teacher, critic, or long videos.</h2>
+          <div class="overview-text reveal" data-delay="1">
+            <p>
+              Streaming video world models generate the future chunk by chunk, conditioned on
+              their own past and a stream of actions. When trained on short clips, they drift
+              once a rollout exceeds the training horizon as prediction errors re-enter the
+              context and compound — causing scenes on DROID to dissolve into saturated lattice
+              textures and camera rollouts on Sekai to darken and fade to black.
+            </p>
+            <p>
+              A common remedy is distribution matching distillation (DMD) on self-generated
+              rollouts. For action-conditioned world models, however, the teacher becomes a
+              bottleneck: an external video model is agnostic to the actions, whereas the
+              model's own pretrained network drifts in the same manner as the student.
+              Teacher-free per-sample objectives avoid a teacher, yet supervise only states
+              paired with recorded ground truth within short clips.
+            </p>
+            <p>
+              We observe that a long rollout need not match a teacher, provided it remains a
+              realistic continuation of its own scene that follows the commanded actions.
+              <strong>Fréchet Forcing</strong> fine-tunes a world model together with its
+              deployed multi-step sampler under three complementary constraints derived solely
+              from short real clips: <em>instruction following</em>, <em>context fidelity</em>,
+              and <em>reality matching</em>.
+            </p>
+            <p>
+              We post-train two action-conditioned backbones on 381-frame clips:
+              <code>MiniWorld-1B</code>, evaluated on DROID manipulation and Sekai exploration,
+              and <code>LingBot-World 2.0</code>, evaluated on Sekai. Rollouts stay coherent
+              through frame 4,001 and continue to follow robot and camera commands. MiniWorld
+              demos below are long rollouts of the post-trained model. LingBot comparisons
+              use the same Sekai trajectories, actions, and seed as the submission.
+            </p>
+          </div>
+        </div>
+
+        <figure class="paper-figure teaser-figure reveal">
+          <button type="button" data-expand-src="assets/fig_teaser.png" data-expand-alt="4,000-frame rollouts comparing MiniWorld-1B and MiniWorld-1B-FF" aria-label="Expand teaser figure">
+            <img
+              src="assets/fig_teaser.png"
+              alt="4,000-frame chunk-by-chunk rollouts comparing MiniWorld-1B and MiniWorld-1B-FF on DROID and Sekai"
+              loading="lazy"
+            />
+            <span>Click to expand</span>
+          </button>
+          <figcaption>
+            <strong>4,000-frame chunk-by-chunk rollouts from a single real frame.</strong>
+            Two DROID manipulation episodes (top four rows) and one Sekai exploration scene
+            (bottom two rows). Pretrained <code>MiniWorld-1B</code> (253-frame horizon) suffers
+            from spreading lattice artifacts on DROID and fades to black on Sekai within
+            1,000 frames. <code>MiniWorld-1B-FF</code>, fine-tuned with Fréchet Forcing on
+            381-frame clips, stays coherent through frame 4,000.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- DEMOS SECTION -->
+      <section class="demos section" id="demos">
+        <div class="page-width">
+          <div class="section-heading reveal">
+            <div>
+              <div class="section-label">Qualitative results</div>
+              <h2>Long-horizon generated worlds</h2>
+            </div>
+            <p>
+              MiniWorld rollouts on DROID and Sekai are 4,001-frame and 60-second videos of the
+              post-trained model. The LingBot tab compares the pretrained checkpoint and
+              Fréchet Forcing on the same Sekai trajectory.
+            </p>
+          </div>
+
+          <div class="gallery-toolbar reveal">
+            <div class="toolbar-group">
+              <div class="filter-tabs" role="tablist" aria-label="Filter domain and horizon">
+                <button class="active" type="button" role="tab" data-filter="droid_4k">
+                  DROID · 4,001 frames
+                </button>
+                <button type="button" role="tab" data-filter="droid_60s">
+                  DROID · 60s (961f)
+                </button>
+                <button type="button" role="tab" data-filter="sekai_4k">
+                  Sekai · 4,001 frames
+                </button>
+                <button type="button" role="tab" data-filter="sekai_60s">
+                  Sekai · 60s (961f)
+                </button>
+                <button type="button" role="tab" data-filter="lingbot">
+                  LingBot · Sekai
+                </button>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <div class="view-mode-tabs" role="group" aria-label="View mode">
+                <button class="active" type="button" data-view-mode="clips">Individual rollouts</button>
+                <button type="button" data-view-mode="grids">3×3 Grid videos</button>
+              </div>
+              <button class="text-button" type="button" data-shuffle>Shuffle examples</button>
+            </div>
+          </div>
+
+          <!-- Individual Clips View -->
+          <div id="clips-container">
+            <div class="video-gallery" id="video-gallery" aria-live="polite"></div>
+            <div class="gallery-footer" id="gallery-footer">
+              <button class="button" type="button" data-load-more>Load more examples</button>
+              <span><span id="gallery-count">9</span> of <span id="gallery-total">18</span> shown · Hover to preview, click to inspect full rollout</span>
+            </div>
+          </div>
+
+          <!-- 3x3 Full Grid View -->
+          <div id="grids-container" class="grids-showcase" hidden>
+            <div class="grids-list" id="grids-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- METHOD SECTION -->
+      <section class="method section page-width" id="method">
+        <div class="section-heading reveal">
+          <div>
+            <div class="section-label">Method</div>
+            <h2>Fréchet Forcing</h2>
+          </div>
+          <p>
+            A long rollout remains effective when it acts as a faithful conditional generator,
+            preserves the identity of its initial scene, and produces realistic frames.
+            Fréchet Forcing enforces these three properties with unit-weighted constraints.
+          </p>
+        </div>
+
+        <div class="equation-banner reveal">
+          <div class="eq-formula">
+            <span class="eq-lhs">ℒ<sub>total</sub> =</span>
+            <span class="eq-term anc">
+              <strong>ℒ<sub>ins</sub></strong>
+              <small>Instruction following</small>
+            </span>
+            <span class="eq-plus">+</span>
+            <span class="eq-term ctx">
+              <strong>ℒ<sub>ctx</sub></strong>
+              <small>Context fidelity</small>
+            </span>
+            <span class="eq-plus">+</span>
+            <span class="eq-term real">
+              <strong>ℒ<sub>real</sub></strong>
+              <small>Reality matching</small>
+            </span>
+          </div>
+          <p class="eq-note">
+            All distributional terms use running moment estimates (EMA decay β = 0.99) and
+            self-normalised Fréchet distances <code>FD / sg(FD)</code>, enabling batch-size-one
+            training per GPU without storing past features.
+          </p>
+        </div>
+
+        <div class="method-grid reveal">
+          <!-- Card 1: Generative Anchoring -->
+          <article class="method-card">
+            <div class="method-card-header">
+              <span class="method-badge">01 · Regression on short window</span>
+              <h3>Instruction following (ℒ<sub>ins</sub>)</h3>
+            </div>
+            <p>
+              Applies the flow-matching (FM) loss on <em>W</em> = 4 real chunks conditioned on a
+              self-generated history of <em>c</em> ∼ <em>U</em>[1, <em>N</em>] chunks re-noised
+              to <em>t<sub>a</sub></em> = 0.7 and denoised with the deployed staircase sampler.
+            </p>
+            <div class="method-equation">
+              <code>h<sub>c</sub> = [ sg S(G, x<sub>&lt;c-1</sub><sup>t<sub>a</sub></sup>, a),  x<sub>c-1</sub> ]</code>
+            </div>
+            <p class="method-highlight">
+              <strong>Ending on real data eliminates seam flicker.</strong> Replacing the final
+              history chunk with the clean real chunk <code>x<sub>c-1</sub></code> resolves the
+              spatial mismatch across the boundary, preventing the model from periodically
+              redrawing the scene every chunk.
+            </p>
+          </article>
+
+          <!-- Card 2: Context Fidelity -->
+          <article class="method-card">
+            <div class="method-card-header">
+              <span class="method-badge">02 · Clip-centred latent FD</span>
+              <h3>Context Fidelity (ℒ<sub>ctx</sub>)</h3>
+            </div>
+            <p>
+              During a free rollout of <em>N</em> = 40 chunks from a single real latent,
+              gradients flow through the final <em>K</em> = 8 chunks. Each latent is summarised
+              by per-channel spatial mean and std concatenated across consecutive latents
+              <code>ψ(z)</code>, then <strong>centred on the clip's own ground truth</strong>:
+            </p>
+            <div class="method-equation">
+              <code>h = ψ(z<sub>N-K:N</sub>) − mean(ψ(x<sub>N-K:N</sub>))</code>
+            </div>
+            <p class="method-highlight">
+              <strong>Preserving scene identity.</strong> Centring converts a marginal
+              population metric into a clip-conditional one — preventing rollouts from
+              collapsing toward a dataset-average appearance while scoring only the
+              gradient-carrying tail.
+            </p>
+          </article>
+
+          <!-- Card 3: Reality Matching -->
+          <article class="method-card">
+            <div class="method-card-header">
+              <span class="method-badge">03 · Perceptual frame FD</span>
+              <h3>Reality Matching (ℒ<sub>real</sub>)</h3>
+            </div>
+            <p>
+              Decodes the last <em>D</em> = 4 rollout chunks (plus one preceding warm-up chunk
+              whose frames are discarded) through the frozen causal VAE decoder and embeds
+              frames with the CLS token of a frozen <strong>DINOv2 ViT-B/14</strong>.
+            </p>
+            <div class="method-equation">
+              <code>ℒ<sub>real</sub> = FD<sub>EMA</sub>( φ(Dec(z)), ref<sub>real</sub> )</code>
+            </div>
+            <p class="method-highlight">
+              <strong>Ruling out degenerate textures.</strong> Matching high-level perceptual
+              moments against VAE reconstructions of real training frames penalises the dark,
+              washed-out, or fish-scale tiled artifacts that satisfy low-order latent moments.
+            </p>
+          </article>
+        </div>
+
+        <!-- Algorithm & Paradigm Comparison -->
+        <div class="method-bottom reveal">
+          <div class="code-panel">
+            <div class="panel-header">
+              <span>Algorithm 1 · One training step of Fréchet Forcing</span>
+              <span class="panel-tag">PyTorch-like pseudocode</span>
+            </div>
+            <pre><code><span class="c-comment"># G: streaming world model;  S: deployed streaming sampler</span>
+<span class="c-comment"># Dec: frozen VAE decoder;  phi: frozen DINOv2;  psi: latent moments</span>
+x, a = <span class="c-fn">sample_clip</span>()                    <span class="c-comment"># 381-frame real latents &amp; actions</span>
+
+<span class="c-comment"># 1. Instruction following: FM after a self-denoised history</span>
+c = randint(1, N)
+hist = <span class="c-fn">S</span>(G, <span class="c-fn">renoise</span>(x[:c], t=t_a), a).<span class="c-fn">detach</span>()
+hist[-1] = x[c-1]                       <span class="c-comment"># history ends on clean real chunk</span>
+L_ins = <span class="c-fn">flow_matching</span>(G, x[c:c+W], hist, a)
+
+<span class="c-comment"># 2. Free rollout from one real latent; last K chunks carry gradients</span>
+z = <span class="c-fn">S</span>(G, x[0], a)[-K:]
+x_z = x[N-K:N]                          <span class="c-comment"># GT over the same temporal span</span>
+
+<span class="c-comment"># 3. Context fidelity &amp; Reality matching via self-normalised EMA FD</span>
+L_ctx  = <span class="c-fn">FD_ema</span>(<span class="c-fn">psi</span>(z) - <span class="c-fn">psi</span>(x_z).mean(0), ref_ctx, ema_ctx)
+L_real = <span class="c-fn">FD_ema</span>(<span class="c-fn">phi</span>(<span class="c-fn">Dec</span>(z)), ref_real, ema_real)
+
+(L_ins + L_ctx + L_real).<span class="c-fn">backward</span>()
+optimizer.<span class="c-fn">step</span>()</code></pre>
+          </div>
+
+          <div class="comparison-panel">
+            <div class="panel-header">
+              <span>Comparison of training signals on self-generated rollouts</span>
+              <span class="panel-tag">Table 1</span>
+            </div>
+            <div class="table-scroll">
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>DMD / Long-DMD</th>
+                    <th>RMD</th>
+                    <th>Self-history</th>
+                    <th>Reversal</th>
+                    <th class="col-ours">Fréchet Forcing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Supervision target</td>
+                    <td>Teacher score</td>
+                    <td>Per-chunk teacher</td>
+                    <td>GT continuation</td>
+                    <td>GT start</td>
+                    <td class="col-ours"><strong>Real-data moments</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Teacher-free</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="col-ours mark-yes">✓</td>
+                  </tr>
+                  <tr>
+                    <td>Online critic-free</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="col-ours mark-yes">✓</td>
+                  </tr>
+                  <tr>
+                    <td>Gradient into free rollout</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-no">✗</td>
+                    <td class="col-ours mark-yes">✓</td>
+                  </tr>
+                  <tr>
+                    <td>Original multi-step sampler kept</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-no">✗</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="mark-yes">✓</td>
+                    <td class="col-ours mark-yes">✓</td>
+                  </tr>
+                  <tr>
+                    <td>Extra requirement</td>
+                    <td>Pretrained teacher</td>
+                    <td>Chunk teacher</td>
+                    <td>—</td>
+                    <td>Reversible dynamics</td>
+                    <td class="col-ours"><strong>Reference stats</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS SECTION -->
+      <section class="results section" id="results">
+        <div class="page-width">
+          <div class="section-heading reveal">
+            <div>
+              <div class="section-label">Experiments</div>
+              <h2>Quantitative evaluation over 4,000 frames</h2>
+            </div>
+            <p>
+              Numbers below are the ones reported in the submission. Each setting uses 32 held-out
+              trajectories and the same initial frame, actions, and seed for every method.
+              Baselines are the pretrained checkpoint (Base), continued flow matching (FM),
+              Resampling Forcing (RF), and distribution matching distillation with a frozen copy
+              of the backbone as teacher (DMD).
+            </p>
+          </div>
+          <div class="result-viewer reveal">
+            <div class="result-viewer-header">
+              <div class="result-tabs" role="tablist">
+                <button class="active" type="button" data-result-tab="droid">DROID · MiniWorld</button>
+                <button type="button" data-result-tab="sekai">Sekai · both backbones</button>
+                <button type="button" data-result-tab="stable">Late appearance</button>
+                <button type="button" data-result-tab="action">Instruction following</button>
+              </div>
+            </div>
+            <div class="result-pane active" data-pane="droid">
+              <h3>Table 1. MiniWorld on DROID</h3>
+              <p>Final-bin FVD falls from 2,013.3 (Base) and 166.4 (DMD) to 72.5.</p>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Method</th><th>1–253</th><th>253–509</th><th>509–1k</th><th>1k–1.8k</th><th>1.8k–3k</th><th>3k–4k</th></tr></thead>
+                <tbody>
+                  <tr class="group-row"><td colspan="7">CLIP-FD ↓</td></tr>
+                  <tr><td>Base</td><td>38.3</td><td>60.9</td><td>104.4</td><td>223.4</td><td>356.8</td><td>441.7</td></tr>
+                  <tr><td>FM</td><td>38.3</td><td>64.4</td><td>104.9</td><td>194.8</td><td>299.6</td><td>382.5</td></tr>
+                  <tr><td>RF</td><td>39.8</td><td>91.8</td><td>211.5</td><td>323.5</td><td>396.4</td><td>435.4</td></tr>
+                  <tr><td>DMD</td><td>33.2</td><td>48.9</td><td>52.5</td><td>53.4</td><td>51.9</td><td>53.3</td></tr>
+                  <tr class="ours-row"><td>Fréchet Forcing</td><td><strong>30.3</strong></td><td><strong>41.7</strong></td><td><strong>38.2</strong></td><td><strong>37.9</strong></td><td><strong>38.7</strong></td><td><strong>43.0</strong></td></tr>
+                  <tr class="group-row"><td colspan="7">FVD ↓</td></tr>
+                  <tr><td>Base</td><td>45.6</td><td>81.1</td><td>177.0</td><td>721.4</td><td>1,964.0</td><td>2,013.3</td></tr>
+                  <tr><td>FM</td><td>43.5</td><td>85.8</td><td>163.0</td><td>466.7</td><td>1,408.0</td><td>1,977.0</td></tr>
+                  <tr><td>RF</td><td>45.4</td><td>118.2</td><td>407.6</td><td>765.0</td><td>1,021.7</td><td>1,255.0</td></tr>
+                  <tr><td>DMD</td><td>91.1</td><td>153.0</td><td>162.0</td><td>159.9</td><td>164.0</td><td>166.4</td></tr>
+                  <tr class="ours-row"><td>Fréchet Forcing</td><td><strong>39.5</strong></td><td><strong>67.1</strong></td><td><strong>56.6</strong></td><td><strong>60.9</strong></td><td><strong>66.0</strong></td><td><strong>72.5</strong></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="result-pane" data-pane="sekai" hidden>
+              <h3>Table 2. Sekai, MiniWorld and LingBot-World 2.0</h3>
+              <p>On LingBot-World 2.0, Fréchet Forcing has the lowest FVD in every bin. Final-bin FVD is 351.2, against 388.8 for Base. FM, RF, and DMD are all higher than Base.</p>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Model</th><th>Method</th><th>1–253</th><th>253–509</th><th>509–1k</th><th>1k–1.8k</th><th>1.8k–3k</th><th>3k–4k</th></tr></thead>
+                <tbody>
+                  <tr class="group-row"><td colspan="8">CLIP-FD ↓ · MiniWorld</td></tr>
+                  <tr><td>MiniWorld</td><td>Base</td><td>291.7</td><td>452.2</td><td>494.1</td><td>546.7</td><td>576.1</td><td>634.0</td></tr>
+                  <tr><td>MiniWorld</td><td>FM</td><td>268.6</td><td>433.4</td><td>470.1</td><td>499.0</td><td>520.4</td><td>544.8</td></tr>
+                  <tr><td>MiniWorld</td><td>RF</td><td>192.0</td><td>282.9</td><td>351.1</td><td>405.6</td><td>429.5</td><td>495.6</td></tr>
+                  <tr><td>MiniWorld</td><td>DMD</td><td>170.3</td><td>250.7</td><td>299.3</td><td>311.2</td><td>304.1</td><td>309.3</td></tr>
+                  <tr class="ours-row"><td>MiniWorld</td><td>Fréchet Forcing</td><td><strong>147.1</strong></td><td><strong>181.1</strong></td><td><strong>200.8</strong></td><td><strong>225.1</strong></td><td><strong>219.0</strong></td><td><strong>232.2</strong></td></tr>
+                  <tr class="group-row"><td colspan="8">FVD ↓ · MiniWorld</td></tr>
+                  <tr><td>MiniWorld</td><td>Base</td><td>375</td><td>1,080</td><td>1,108</td><td>1,230</td><td>1,198</td><td>1,239</td></tr>
+                  <tr><td>MiniWorld</td><td>FM</td><td>321</td><td>1,032</td><td>1,103</td><td>1,090</td><td>1,164</td><td>1,121</td></tr>
+                  <tr><td>MiniWorld</td><td>RF</td><td>240</td><td>541</td><td>773</td><td>887</td><td>953</td><td>1,051</td></tr>
+                  <tr><td>MiniWorld</td><td>DMD</td><td><strong>159</strong></td><td>416</td><td>585</td><td>616</td><td>706</td><td>653</td></tr>
+                  <tr class="ours-row"><td>MiniWorld</td><td>Fréchet Forcing</td><td>180</td><td><strong>275</strong></td><td><strong>295</strong></td><td><strong>448</strong></td><td><strong>414</strong></td><td><strong>485</strong></td></tr>
+                  <tr class="group-row"><td colspan="8">CLIP-FD ↓ · LingBot-World 2.0</td></tr>
+                  <tr><td>LingBot</td><td>Base</td><td>188.0</td><td>239.0</td><td>256.9</td><td>247.9</td><td>265.7</td><td>238.8</td></tr>
+                  <tr><td>LingBot</td><td>FM</td><td>207.3</td><td>278.7</td><td>276.9</td><td>289.4</td><td>305.5</td><td>285.7</td></tr>
+                  <tr><td>LingBot</td><td>RF</td><td>198.7</td><td>253.7</td><td>254.5</td><td>271.6</td><td>290.0</td><td>269.8</td></tr>
+                  <tr><td>LingBot</td><td>DMD</td><td><strong>167.2</strong></td><td>216.4</td><td>236.9</td><td>264.6</td><td>272.2</td><td>278.1</td></tr>
+                  <tr class="ours-row"><td>LingBot</td><td>Fréchet Forcing</td><td>169.9</td><td><strong>193.7</strong></td><td><strong>208.6</strong></td><td><strong>231.8</strong></td><td><strong>225.3</strong></td><td><strong>235.3</strong></td></tr>
+                  <tr class="group-row"><td colspan="8">FVD ↓ · LingBot-World 2.0</td></tr>
+                  <tr><td>LingBot</td><td>Base</td><td>332.9</td><td>417.2</td><td>383.8</td><td>392.8</td><td>389.6</td><td>388.8</td></tr>
+                  <tr><td>LingBot</td><td>FM</td><td>386.8</td><td>545.3</td><td>499.8</td><td>582.3</td><td>571.2</td><td>561.6</td></tr>
+                  <tr><td>LingBot</td><td>RF</td><td>369.9</td><td>530.6</td><td>485.4</td><td>509.0</td><td>509.4</td><td>501.0</td></tr>
+                  <tr><td>LingBot</td><td>DMD</td><td>302.1</td><td>415.2</td><td>480.2</td><td>522.4</td><td>519.3</td><td>560.7</td></tr>
+                  <tr class="ours-row"><td>LingBot</td><td>Fréchet Forcing</td><td><strong>285.7</strong></td><td><strong>351.1</strong></td><td><strong>356.0</strong></td><td><strong>362.7</strong></td><td><strong>372.4</strong></td><td><strong>351.2</strong></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="result-pane" data-pane="stable" hidden>
+              <h3>Table 3. Sekai frames 2,997–4,001</h3>
+              <p>Brightness and sharpness are ratios to real video (1.00 is ideal). Real-video flicker is 1.01.</p>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Method</th><th>MW bright.</th><th>MW sharp.</th><th>MW flicker</th><th>MW DOVER</th><th>LB bright.</th><th>LB sharp.</th><th>LB flicker</th><th>LB DOVER</th></tr></thead>
+                <tbody>
+                  <tr><td>Base</td><td>0.36</td><td>1.36</td><td>1.68</td><td>0.148</td><td>0.82</td><td>1.41</td><td>1.39</td><td>0.205</td></tr>
+                  <tr><td>FM</td><td>0.68</td><td>1.92</td><td>1.36</td><td>0.152</td><td>0.88</td><td>0.57</td><td>1.37</td><td>0.172</td></tr>
+                  <tr><td>RF</td><td>0.33</td><td>0.35</td><td>1.71</td><td>0.103</td><td>0.94</td><td>0.63</td><td>1.37</td><td>0.196</td></tr>
+                  <tr><td>DMD</td><td>2.77</td><td>5.77</td><td>1.02</td><td>0.095</td><td>0.84</td><td>1.93</td><td>1.44</td><td>0.204</td></tr>
+                  <tr class="ours-row"><td>Fréchet Forcing</td><td><strong>0.83</strong></td><td><strong>0.78</strong></td><td><strong>0.99</strong></td><td><strong>0.205</strong></td><td><strong>1.01</strong></td><td><strong>1.17</strong></td><td>1.36</td><td><strong>0.287</strong></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="result-pane" data-pane="action" hidden>
+              <h3>Table 4. Instruction following on Sekai</h3>
+              <p>Yaw correlation is over frames 1,021–1,789. Direction and gain are a counterfactual turn at frame 3,581.</p>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Method</th><th>MW yaw r</th><th>MW dir. %</th><th>MW gain %</th><th>LB yaw r</th><th>LB dir. %</th><th>LB gain %</th></tr></thead>
+                <tbody>
+                  <tr><td>Base</td><td>0.20</td><td>28.1</td><td>−6.5</td><td>0.86</td><td>90.6</td><td>75.2</td></tr>
+                  <tr><td>FM</td><td>0.16</td><td>56.2</td><td>18.9</td><td>0.74</td><td>87.8</td><td>56.1</td></tr>
+                  <tr><td>RF</td><td>0.10</td><td>50.0</td><td>−1.8</td><td>0.78</td><td>90.6</td><td>58.4</td></tr>
+                  <tr><td>DMD</td><td>0.88</td><td>93.8</td><td>83.0</td><td>0.82</td><td>93.8</td><td>59.8</td></tr>
+                  <tr class="ours-row"><td>Fréchet Forcing</td><td><strong>0.91</strong></td><td><strong>96.9</strong></td><td><strong>89.3</strong></td><td><strong>0.87</strong></td><td><strong>96.9</strong></td><td><strong>79.2</strong></td></tr>
+                </tbody>
+              </table></div>
+              <h3>Table 5. Loss ablation, MiniWorld on DROID, frames 2,997–4,001</h3>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Method</th><th>PSNR ↑</th><th>CLIP-FD ↓</th><th>FVD ↓</th><th>Sharpness</th><th>Flicker ↓</th></tr></thead>
+                <tbody>
+                  <tr><td>Base</td><td>8.9</td><td>441.7</td><td>2013.3</td><td>1.56</td><td>1.46</td></tr>
+                  <tr><td>FM</td><td>10.8</td><td>382.5</td><td>1977.0</td><td>1.47</td><td>1.36</td></tr>
+                  <tr><td>w/o ℒ<sub>ins</sub></td><td>20.3</td><td>48.9</td><td>93.1</td><td>1.16</td><td>1.20</td></tr>
+                  <tr><td>w/o ℒ<sub>ctx</sub></td><td>20.5</td><td>80.4</td><td>130.0</td><td>1.12</td><td>1.13</td></tr>
+                  <tr><td>w/o ℒ<sub>real</sub></td><td>19.1</td><td>79.4</td><td>202.7</td><td>1.32</td><td>1.14</td></tr>
+                  <tr class="ours-row"><td>Fréchet Forcing</td><td><strong>21.4</strong></td><td><strong>43.0</strong></td><td><strong>72.5</strong></td><td><strong>1.08</strong></td><td><strong>1.12</strong></td></tr>
+                </tbody>
+              </table></div>
+              <h3>Table 6. Loss weights, MiniWorld on Sekai</h3>
+              <p>Late video metrics use frames 2,997–4,001. Instruction following uses the protocol in Table 4. Equal weights are best.</p>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Weights (ins, ctx, real)</th><th>CLIP-FD ↓</th><th>FVD ↓</th><th>Sharpness</th><th>Flicker ↓</th><th>Yaw r ↑</th><th>Gain %</th></tr></thead>
+                <tbody>
+                  <tr class="ours-row"><td>(1, 1, 1)</td><td><strong>232.2</strong></td><td><strong>485.0</strong></td><td>0.78</td><td><strong>0.99</strong></td><td><strong>0.91</strong></td><td><strong>89.3</strong></td></tr>
+                  <tr><td>(2, 1, 1)</td><td>335.6</td><td>665.7</td><td>0.27</td><td>1.33</td><td>0.66</td><td>25.0</td></tr>
+                  <tr><td>(0.5, 1, 1)</td><td>332.9</td><td>793.0</td><td>0.57</td><td>1.29</td><td>0.71</td><td>43.4</td></tr>
+                  <tr><td>(1, 2, 1)</td><td>381.8</td><td>880.9</td><td>0.25</td><td>1.51</td><td>0.55</td><td>13.5</td></tr>
+                  <tr><td>(1, 0.5, 1)</td><td>294.2</td><td>638.5</td><td>0.22</td><td>1.26</td><td>0.68</td><td>29.9</td></tr>
+                  <tr><td>(1, 1, 2)</td><td>393.3</td><td>893.3</td><td>0.30</td><td>1.37</td><td>0.68</td><td>29.4</td></tr>
+                  <tr><td>(1, 1, 0.5)</td><td>384.5</td><td>854.1</td><td>0.17</td><td>1.48</td><td>0.50</td><td>14.8</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYSIS -->
+      <section class="analysis section page-width" id="analysis">
+        <div class="section-label reveal">Analysis</div>
+        <h2 class="reveal">Why the rollout stays near real data</h2>
+        <figure class="paper-figure reveal">
+          <button type="button" data-expand-src="assets/fig_schematic.png" data-expand-alt="Schematic of rollout drift under regression, a teacher, and Fréchet Forcing" aria-label="Expand schematic">
+            <img src="assets/fig_schematic.png" alt="Regression-based methods drift, teacher-based DMD still misses the real distribution, and Fréchet Forcing stays beside it" loading="lazy" />
+            <span>Click to expand</span>
+          </button>
+          <figcaption>
+            <strong>Real-data statistics constrain long-horizon drift.</strong>
+            (a) Regression-based training (Base / FM) walks away from the real distribution.
+            (b) A teacher score pulls the student, but the teacher itself has drifted.
+            (c) Fréchet Forcing matches free-rollout statistics to real data and stays beside it.
+          </figcaption>
+        </figure>
+      </section>
+
+    </main>
+
+    <footer class="page-width">
+      <div>
+        <a class="wordmark" href="#top"><span class="wordmark-mark"></span>Fréchet Forcing</a>
+        <p>Training long-horizon streaming video world models from short clips.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+
+    <!-- Video Modal -->
+    <dialog class="media-modal" id="media-modal">
+      <button class="modal-close" type="button" aria-label="Close viewer">×</button>
+      <button class="modal-nav previous" type="button" aria-label="Previous video">←</button>
+      <video controls autoplay muted loop playsinline></video>
+      <div class="modal-meta">
+        <span id="modal-subtitle"></span>
+        <strong id="modal-title"></strong>
+      </div>
+      <button class="modal-nav next" type="button" aria-label="Next video">→</button>
+    </dialog>
+
+    <!-- Figure Modal -->
+    <dialog class="figure-modal" id="figure-modal">
+      <button class="modal-close" type="button" aria-label="Close figure">×</button>
+      <img
+        id="figure-modal-img"
+        src="assets/fig_teaser.png"
+        alt="Expanded paper figure"
+      />
+    </dialog>
+
+    <script>
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const HERO_DEMOS = {
+  droid_4k: {
+    source: "droid_demo/grid_ultra_4001f_set1.mp4",
+    title: "Action-conditioned robot manipulation (DROID)",
+    meta: "Nine 4,001-frame (~4.2 min) rollouts from a single real frame",
+  },
+  sekai_4k: {
+    source: "camera_demo/grid_full_4001f.mp4",
+    title: "Camera-controlled world exploration (Sekai)",
+    meta: "Nine 4,001-frame (~4.2 min) rollouts from a single real frame",
+  },
+  droid_60s: {
+    source: "droid_demo/grid_60s_set1.mp4",
+    title: "Action-conditioned robot manipulation · 60s (DROID)",
+    meta: "Nine 961-frame (60s) streaming rollouts across diverse tabletop tasks",
+  },
+  sekai_60s: {
+    source: "camera_demo/grid_60s_set1.mp4",
+    title: "Camera-controlled world exploration · 60s (Sekai)",
+    meta: "Nine 961-frame (60s) streaming rollouts across diverse 3D scenes",
+  },
+  lingbot: {
+    source: "lingbot/clip0090_base_ff.mp4",
+    title: "LingBot-World 2.0 on Sekai",
+    meta: "Snowy forest, 4,001 frames, same start and camera. Left: Base. Right: Fréchet Forcing.",
+    toolbar: "Side-by-side comparison",
+  },
+};
+
+const DROID_CLIPS = {
+  droid_4k: [
+    // Set 1
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_00_ep55006.mp4", ep: 55006, horizon: "4,001 frames", task: "Remove the blue marker from the red mug" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_01_ep55121.mp4", ep: 55121, horizon: "4,001 frames", task: "Put the white container in the sink" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_02_ep55355.mp4", ep: 55355, horizon: "4,001 frames", task: "Take the silver lid from the table and put it on the silver container" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_03_ep56057.mp4", ep: 56057, horizon: "4,001 frames", task: "Put the marker inside the blue cup" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_04_ep56426.mp4", ep: 56426, horizon: "4,001 frames", task: "Move the spoon forwards" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_05_ep56539.mp4", ep: 56539, horizon: "4,001 frames", task: "Put the yellow block on the table" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_06_ep56588.mp4", ep: 56588, horizon: "4,001 frames", task: "Remove the lid from the glass bottle" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_07_ep57482.mp4", ep: 57482, horizon: "4,001 frames", task: "Remove the teacup from the blue bowl and place it on the right side of the counter" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set1/cell_08_ep57090.mp4", ep: 57090, horizon: "4,001 frames", task: "Pick up the green, orange, and navy blue square blocks and stack them on the table" },
+    // Set 2
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_00_ep55140.mp4", ep: 55140, horizon: "4,001 frames", task: "Put the first right spoon on the first left spoon" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_01_ep55227.mp4", ep: 55227, horizon: "4,001 frames", task: "Put the green sponge on the white sponge then place both in the clear container" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_02_ep56744.mp4", ep: 56744, horizon: "4,001 frames", task: "Put the knife into the bowl" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_03_ep56122.mp4", ep: 56122, horizon: "4,001 frames", task: "Pick up a slice of bread from the glass bowl and put it in the toaster" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_04_ep55432.mp4", ep: 55432, horizon: "4,001 frames", task: "Pick up the silver object from the bottom of the coffee machine and put it on top" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_05_ep56958.mp4", ep: 56958, horizon: "4,001 frames", task: "Unstack the bowls" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_06_ep57279.mp4", ep: 57279, horizon: "4,001 frames", task: "Put the Fanta can inside the left part of the sink" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_07_ep57343.mp4", ep: 57343, horizon: "4,001 frames", task: "Put the yellow plate on the windowsill" },
+    { src: "droid_demo/clips/grid_ultra_4001f_set2/cell_08_ep56458.mp4", ep: 56458, horizon: "4,001 frames", task: "Place the tongs inside the cup" },
+  ],
+  droid_60s: [
+    // Set 1
+    { src: "droid_demo/clips/grid_60s_set1/cell_00_ep55105.mp4", ep: 55105, horizon: "961 frames · 60s", task: "Move the silver object to the left side of the first shelf" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_01_ep56382.mp4", ep: 56382, horizon: "961 frames · 60s", task: "Pick up the green and yellow blocks and stack them on the left, then move the blue block" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_02_ep57196.mp4", ep: 57196, horizon: "961 frames · 60s", task: "Move the black chess piece forwards on the chess board" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_03_ep56499.mp4", ep: 56499, horizon: "961 frames · 60s", task: "Place the two small books inside the black box" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_04_ep55941.mp4", ep: 55941, horizon: "961 frames · 60s", task: "Move the red and yellow blocks to the left" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_05_ep56190.mp4", ep: 56190, horizon: "961 frames · 60s", task: "Put the bird plush toy in the light green bowl" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_06_ep55667.mp4", ep: 55667, horizon: "961 frames · 60s", task: "Place the pink cup on the dish rack" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_07_ep56241.mp4", ep: 56241, horizon: "961 frames · 60s", task: "Put the objects to the right of the box in the box" },
+    { src: "droid_demo/clips/grid_60s_set1/cell_08_ep55334.mp4", ep: 55334, horizon: "961 frames · 60s", task: "Move the blue cup backwards then place the green marker in the cup" },
+    // Set 2
+    { src: "droid_demo/clips/grid_60s_set2/cell_00_ep55859.mp4", ep: 55859, horizon: "961 frames · 60s", task: "Pick up the brown round object and put it in the green bowl" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_01_ep56218.mp4", ep: 56218, horizon: "961 frames · 60s", task: "Remove the screwdriver from the rack into the cup, then put the book in the box" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_02_ep56699.mp4", ep: 56699, horizon: "961 frames · 60s", task: "Put the ball in the top cupboard" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_03_ep55184.mp4", ep: 55184, horizon: "961 frames · 60s", task: "Stack up the wooden chips on the left" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_04_ep55456.mp4", ep: 55456, horizon: "961 frames · 60s", task: "Remove the glass lid from the pot and move the pot to the top right stove plate" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_05_ep56653.mp4", ep: 56653, horizon: "961 frames · 60s", task: "Pick up the pink cup and spoon and put them in the drying rack" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_06_ep57369.mp4", ep: 57369, horizon: "961 frames · 60s", task: "Pick up the pen from the table and put it in the blue cup" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_07_ep55748.mp4", ep: 55748, horizon: "961 frames · 60s", task: "Put the lid on the clear bowl" },
+    { src: "droid_demo/clips/grid_60s_set2/cell_08_ep55997.mp4", ep: 55997, horizon: "961 frames · 60s", task: "Move the left tray forward" },
+  ],
+};
+
+const SEKAI_CLIPS = {
+  sekai_4k: [
+    { src: "camera_demo/clips/grid_full_7min/cell_00_00800200001_0025919_0027719.mp4", stem: "00800200001_0025919", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 01" },
+    { src: "camera_demo/clips/grid_full_7min/cell_01_00400200002_0022866_0024666.mp4", stem: "00400200002_0022866", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 02" },
+    { src: "camera_demo/clips/grid_full_7min/cell_02_00800200002_0010319_0012119.mp4", stem: "00800200002_0010319", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 03" },
+    { src: "camera_demo/clips/grid_full_7min/cell_03_00400100001_0010050_0011850.mp4", stem: "00400100001_0010050", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 04" },
+    { src: "camera_demo/clips/grid_full_7min/cell_04_00800200001_0042119_0043919.mp4", stem: "00800200001_0042119", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 05" },
+    { src: "camera_demo/clips/grid_full_7min/cell_05_00900200001_0022650_0024450.mp4", stem: "00900200001_0022650", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 06" },
+    { src: "camera_demo/clips/grid_full_7min/cell_06_00500100002_0011850_0013650.mp4", stem: "00500100002_0011850", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 07" },
+    { src: "camera_demo/clips/grid_full_7min/cell_07_00800200002_0017519_0019319.mp4", stem: "00800200002_0017519", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 08" },
+    { src: "camera_demo/clips/grid_full_7min/cell_08_00800200003_0019058_0020858.mp4", stem: "00800200003_0019058", horizon: "4,001 frames", task: "Camera-controlled 3D exploration · Trajectory 09" },
+  ],
+  sekai_60s: [
+    // Set 1
+    { src: "camera_demo/clips/grid_60s_set1/cell_00_00100300002_0009435_0011235.mp4", stem: "00100300002_0009435", horizon: "961 frames · 60s", task: "Coastal beach & red rock formations · Set 1 #01" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_01_00200200003_0018203_0020003.mp4", stem: "00200200003_0018203", horizon: "961 frames · 60s", task: "Misty highland meadow exploration · Set 1 #02" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_02_00500100003_0001050_0002850.mp4", stem: "00500100003_0001050", horizon: "961 frames · 60s", task: "Snowy alpine lake & mountain peaks · Set 1 #03" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_03_00300200003_0015450_0017250.mp4", stem: "00300200003_0015450", horizon: "961 frames · 60s", task: "Forest pathway with torii gates · Set 1 #04" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_04_00700200003_0048481_0050281.mp4", stem: "00700200003_0048481", horizon: "961 frames · 60s", task: "Twilight rugged coastline & cliffs · Set 1 #05" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_05_00100100003_0005582_0007382.mp4", stem: "00100100003_0005582", horizon: "961 frames · 60s", task: "Tropical palm shoreline overlook · Set 1 #06" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_06_00600200001_0033450_0035250.mp4", stem: "00600200001_0033450", horizon: "961 frames · 60s", task: "Glacial valley & snow-dusted ridges · Set 1 #07" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_07_00400200002_0049877_0051677.mp4", stem: "00400200002_0049877", horizon: "961 frames · 60s", task: "Volcanic craggy hills under overcast sky · Set 1 #08" },
+    { src: "camera_demo/clips/grid_60s_set1/cell_08_00100100003_0038287_0040087.mp4", stem: "00100100003_0038287", horizon: "961 frames · 60s", task: "Rocky coastal cliff & open ocean · Set 1 #09" },
+    // Set 2
+    { src: "camera_demo/clips/grid_60s_set2/cell_00_00100200001_0038401_0040201.mp4", stem: "00100200001_0038401", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #01" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_01_00900100001_0017250_0019050.mp4", stem: "00900100001_0017250", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #02" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_02_00700100001_0006450_0008250.mp4", stem: "00700100001_0006450", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #03" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_03_00300200001_0002850_0004650.mp4", stem: "00300200001_0002850", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #04" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_04_00500100001_0055050_0056850.mp4", stem: "00500100001_0055050", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #05" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_05_00800200002_0003119_0004919.mp4", stem: "00800200002_0003119", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #06" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_06_00400200003_0041028_0042828.mp4", stem: "00400200003_0041028", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #07" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_07_00500200002_0029850_0031650.mp4", stem: "00500200002_0029850", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #08" },
+    { src: "camera_demo/clips/grid_60s_set2/cell_08_00100100001_0001050_0002850.mp4", stem: "00100100001_0001050", horizon: "961 frames · 60s", task: "Camera-controlled 3D exploration · Set 2 #09" },
+  ],
+};
+
+const LINGBOT_CLIPS = {
+  lingbot: [
+    { src: "lingbot/clip0090_base_ff.mp4", domain: "LingBot · Sekai", stem: "0090", horizon: "4,001 frames", task: "Snowy forest. Base shifts blue and hazy; Fréchet Forcing stays on the path." },
+    { src: "lingbot/clip0085_base_ff.mp4", domain: "LingBot · Sekai", stem: "0085", horizon: "4,001 frames", task: "Snowy bridge. Base fades into blue fog; Fréchet Forcing keeps the bridge." },
+    { src: "lingbot/clip0070_base_ff.mp4", domain: "LingBot · Sekai", stem: "0070", horizon: "4,001 frames", task: "Snowy slope. Base fades into blue fog; Fréchet Forcing keeps the trees." },
+    { src: "lingbot/clip0010_base_ff.mp4", domain: "LingBot · Sekai", stem: "0010", horizon: "4,001 frames", task: "Forest road. Base sinks into blue fog; Fréchet Forcing keeps the road." },
+    { src: "lingbot/clip0130_base_ff.mp4", domain: "LingBot · Sekai", stem: "0130", horizon: "4,001 frames", task: "Stone steps. Base goes dark; Fréchet Forcing keeps the steps and plants." },
+    { src: "lingbot/clip0080_base_ff.mp4", domain: "LingBot · Sekai", stem: "0080", horizon: "4,001 frames", task: "Snowy path. Base washes out; Fréchet Forcing keeps the path and trees." },
+    { src: "lingbot/clip0125_base_ff.mp4", domain: "LingBot · Sekai", stem: "0125", horizon: "4,001 frames", task: "Village path. Base darkens; Fréchet Forcing keeps the road and houses." },
+    { src: "lingbot/clip0125_methods.mp4", domain: "LingBot · Sekai", stem: "0125", horizon: "4,001 frames · five methods", task: "Same village rollout. Left to right: Base, FM, RF, DMD, FF." },
+    { src: "lingbot/clip0060_base_ff.mp4", domain: "LingBot · Sekai", stem: "0060", horizon: "4,001 frames", task: "Rocky ridge. Base flattens; Fréchet Forcing keeps the rock detail." },
+    { src: "lingbot/clip0095_base_ff.mp4", domain: "LingBot · Sekai", stem: "0095", horizon: "4,001 frames", task: "Snowy trees. Fréchet Forcing keeps sharper trunks and snow." },
+  ],
+};
+
+const ALL_DATASETS = {
+  ...DROID_CLIPS,
+  ...SEKAI_CLIPS,
+  ...LINGBOT_CLIPS,
+};
+
+const GRID_VIDEOS = {
+  droid_4k: [
+    { src: "droid_demo/grid_ultra_4001f_set1.mp4", title: "DROID 4,001-frame Rollouts · Set 1", meta: "9 episodes · 250s @ 16fps playback" },
+    { src: "droid_demo/grid_ultra_4001f_set2.mp4", title: "DROID 4,001-frame Rollouts · Set 2", meta: "9 episodes · 250s @ 16fps playback" },
+  ],
+  droid_60s: [
+    { src: "droid_demo/grid_60s_set1.mp4", title: "DROID 60s (961-frame) Rollouts · Set 1", meta: "9 episodes · 60s @ 16fps playback" },
+    { src: "droid_demo/grid_60s_set2.mp4", title: "DROID 60s (961-frame) Rollouts · Set 2", meta: "9 episodes · 60s @ 16fps playback" },
+  ],
+  sekai_4k: [
+    { src: "camera_demo/grid_full_4001f.mp4", title: "Sekai 4,001-frame Camera Rollouts", meta: "9 scenes · 250s @ 16fps playback" },
+  ],
+  sekai_60s: [
+    { src: "camera_demo/grid_60s_set1.mp4", title: "Sekai 60s (961-frame) Camera Rollouts · Set 1", meta: "9 scenes · 60s @ 16fps playback" },
+    { src: "camera_demo/grid_60s_set2.mp4", title: "Sekai 60s (961-frame) Camera Rollouts · Set 2", meta: "9 scenes · 60s @ 16fps playback" },
+  ],
+  lingbot: [
+    { src: "lingbot/clip0090_base_ff.mp4", title: "Snowy forest · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0085_base_ff.mp4", title: "Snowy bridge · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0070_base_ff.mp4", title: "Snowy slope · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0010_base_ff.mp4", title: "Forest road · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0130_base_ff.mp4", title: "Stone steps · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0080_base_ff.mp4", title: "Snowy path · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0125_base_ff.mp4", title: "Village path · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0125_methods.mp4", title: "Village path · five methods", meta: "Base, FM, RF, DMD, FF · 4,001 frames" },
+    { src: "lingbot/clip0060_base_ff.mp4", title: "Rocky ridge · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+    { src: "lingbot/clip0095_base_ff.mp4", title: "Snowy trees · Base vs Fréchet Forcing", meta: "4,001 frames · left Base, right FF" },
+  ],
+};
+
+const galleryState = {
+  filter: "droid_4k",
+  viewMode: "clips",
+  visible: 9,
+  order: Array.from({ length: 18 }, (_, i) => i),
+  modalIndex: 0,
+};
+
+function initRevealAnimations() {
+  const elements = document.querySelectorAll(".reveal");
+  if (reduceMotion) {
+    elements.forEach((el) => el.classList.add("visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -30px" },
+  );
+  elements.forEach((el) => observer.observe(el));
+}
+
+function initHeader() {
+  const header = document.querySelector("[data-header]");
+  const menuButton = document.querySelector(".menu-button");
+  const mobileMenu = document.querySelector(".mobile-menu");
+  const navLinks = [...document.querySelectorAll(".site-header nav a")];
+  const sections = [...document.querySelectorAll("main section[id]")];
+
+  const updateHeader = () => header.classList.toggle("scrolled", window.scrollY > 15);
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+
+  menuButton.addEventListener("click", () => {
+    const open = menuButton.getAttribute("aria-expanded") !== "true";
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    mobileMenu.classList.toggle("open", open);
+    mobileMenu.setAttribute("aria-hidden", String(!open));
+  });
+
+  mobileMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      menuButton.setAttribute("aria-expanded", "false");
+      mobileMenu.classList.remove("open");
+      mobileMenu.setAttribute("aria-hidden", "true");
+    });
+  });
+
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.hash === `#${visible.target.id}`);
+      });
+    },
+    { threshold: [0.15, 0.45], rootMargin: "-20% 0px -55%" },
+  );
+  sections.forEach((section) => sectionObserver.observe(section));
+}
+
+function initHeroDemo() {
+  const video = document.querySelector("#hero-video");
+  const frame = video.closest(".hero-video-frame");
+  const title = document.querySelector("#hero-video-title");
+  const meta = document.querySelector("#hero-video-meta");
+  const toolbar = document.querySelector("#hero-toolbar-label");
+  const buttons = document.querySelectorAll("[data-hero-demo]");
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.classList.contains("active")) return;
+      const key = button.dataset.heroDemo;
+      const item = HERO_DEMOS[key];
+      buttons.forEach((candidate) =>
+        candidate.classList.toggle("active", candidate === button),
+      );
+      frame.classList.add("switching");
+      window.setTimeout(() => {
+        video.src = item.source;
+        title.textContent = item.title;
+        meta.textContent = item.meta;
+        if (toolbar) {
+          toolbar.textContent = item.toolbar || "Long-horizon 3×3 streaming rollouts";
+        }
+        video.play().catch(() => {});
+        frame.classList.remove("switching");
+      }, 180);
+    });
+  });
+}
+
+function createGalleryItem(sampleIndex, visualIndex) {
+  const list = ALL_DATASETS[galleryState.filter];
+  const clip = list[sampleIndex];
+  const item = document.createElement("article");
+  item.className = "gallery-item";
+  item.tabIndex = 0;
+  item.style.setProperty("--index", visualIndex);
+
+  const badgeText = clip.ep
+    ? `Episode ${clip.ep}`
+    : clip.domain
+      ? `${clip.domain} · ${clip.stem || String(sampleIndex + 1).padStart(2, "0")}`
+      : `Scene ${String(sampleIndex + 1).padStart(2, "0")}`;
+  item.setAttribute("aria-label", `${badgeText}: ${clip.task}`);
+
+  const video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.src = clip.src;
+
+  const badge = document.createElement("span");
+  badge.className = "gallery-badge";
+  badge.textContent = `${badgeText} · ${clip.horizon}`;
+
+  const meta = document.createElement("div");
+  meta.className = "gallery-item-meta";
+  meta.innerHTML = `
+    <div>
+      <span>${clip.domain || (clip.ep ? "MiniWorld · DROID" : "MiniWorld · Sekai")}</span>
+      <strong>${clip.task}</strong>
+    </div>
+    <i aria-hidden="true">↗</i>
+  `;
+
+  const play = () => video.play().catch(() => {});
+  const pause = () => {
+    video.pause();
+  };
+
+  item.addEventListener("mouseenter", play);
+  item.addEventListener("mouseleave", pause);
+  item.addEventListener("focus", play);
+  item.addEventListener("blur", pause);
+  item.addEventListener("click", () => openMediaModal(sampleIndex));
+  item.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openMediaModal(sampleIndex);
+  });
+
+  item.append(video, badge, meta);
+  return item;
+}
+
+function renderGallery() {
+  const clipsContainer = document.querySelector("#clips-container");
+  const gridsContainer = document.querySelector("#grids-container");
+  const shuffleBtn = document.querySelector("[data-shuffle]");
+
+  if (galleryState.viewMode === "grids") {
+    clipsContainer.hidden = true;
+    gridsContainer.hidden = false;
+    shuffleBtn.hidden = true;
+    renderGrids();
+    return;
+  }
+
+  clipsContainer.hidden = false;
+  gridsContainer.hidden = true;
+  shuffleBtn.hidden = false;
+
+  const list = ALL_DATASETS[galleryState.filter];
+  const gallery = document.querySelector("#video-gallery");
+  gallery.replaceChildren();
+
+  const shownCount = Math.min(galleryState.visible, list.length);
+  galleryState.order.slice(0, shownCount).forEach((sampleIndex, visualIndex) => {
+    gallery.append(createGalleryItem(sampleIndex, visualIndex));
+  });
+
+  document.querySelector("#gallery-count").textContent = String(shownCount);
+  document.querySelector("#gallery-total").textContent = String(list.length);
+  document.querySelector("[data-load-more]").hidden = shownCount >= list.length;
+}
+
+function renderGrids() {
+  const gridsList = document.querySelector("#grids-list");
+  gridsList.replaceChildren();
+  const grids = GRID_VIDEOS[galleryState.filter] || [];
+  gridsList.classList.toggle("single-grid", grids.length === 1);
+
+  grids.forEach((g) => {
+    const card = document.createElement("article");
+    card.className = "grid-card";
+    card.innerHTML = `
+      <video controls autoplay muted loop playsinline preload="metadata" src="${g.src}"></video>
+      <div class="grid-card-meta">
+        <strong>${g.title}</strong>
+        <span>${g.meta}</span>
+      </div>
+    `;
+    gridsList.append(card);
+  });
+}
+
+function shuffled(values) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function initGallery() {
+  const filters = document.querySelectorAll("[data-filter]");
+  filters.forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextFilter = button.dataset.filter;
+      if (galleryState.filter === nextFilter) return;
+      galleryState.filter = nextFilter;
+      const list = ALL_DATASETS[nextFilter];
+      galleryState.visible = nextFilter === "lingbot" ? list.length : 9;
+      galleryState.order = Array.from({ length: list.length }, (_, i) => i);
+      filters.forEach((candidate) => {
+        candidate.classList.toggle("active", candidate === button);
+      });
+      renderGallery();
+    });
+  });
+
+  const viewButtons = document.querySelectorAll("[data-view-mode]");
+  viewButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.viewMode;
+      if (galleryState.viewMode === mode) return;
+      galleryState.viewMode = mode;
+      viewButtons.forEach((candidate) =>
+        candidate.classList.toggle("active", candidate === button),
+      );
+      renderGallery();
+    });
+  });
+
+  document.querySelector("[data-shuffle]").addEventListener("click", () => {
+    galleryState.order = shuffled(galleryState.order);
+    renderGallery();
+  });
+
+  document.querySelector("[data-load-more]").addEventListener("click", () => {
+    const list = ALL_DATASETS[galleryState.filter];
+    galleryState.visible = Math.min(list.length, galleryState.visible + 9);
+    renderGallery();
+  });
+
+  renderGallery();
+}
+
+function initMediaModal() {
+  const modal = document.querySelector("#media-modal");
+  modal.querySelector(".modal-close").addEventListener("click", () => modal.close());
+  modal.querySelector(".previous").addEventListener("click", () => changeModalVideo(-1));
+  modal.querySelector(".next").addEventListener("click", () => changeModalVideo(1));
+
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.close();
+  });
+  modal.addEventListener("close", () => {
+    modal.querySelector("video").pause();
+    document.body.classList.remove("modal-open");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!modal.open) return;
+    if (event.key === "ArrowLeft") changeModalVideo(-1);
+    if (event.key === "ArrowRight") changeModalVideo(1);
+  });
+}
+
+function openMediaModal(sampleIndex) {
+  galleryState.modalIndex = galleryState.order.indexOf(sampleIndex);
+  updateModalVideo();
+  document.querySelector("#media-modal").showModal();
+  document.body.classList.add("modal-open");
+}
+
+function changeModalVideo(direction) {
+  galleryState.modalIndex =
+    (galleryState.modalIndex + direction + galleryState.order.length) %
+    galleryState.order.length;
+  updateModalVideo();
+}
+
+function updateModalVideo() {
+  const modal = document.querySelector("#media-modal");
+  const sampleIndex = galleryState.order[galleryState.modalIndex];
+  const list = ALL_DATASETS[galleryState.filter];
+  const clip = list[sampleIndex];
+  const video = modal.querySelector("video");
+  video.src = clip.src;
+  video.play().catch(() => {});
+
+  const prefix = clip.ep
+    ? `MiniWorld · DROID episode ${clip.ep}`
+    : clip.domain
+      ? `${clip.domain} ${clip.stem || ""}`.trim()
+      : `MiniWorld · Sekai ${clip.stem}`;
+  document.querySelector("#modal-subtitle").textContent = `${prefix} · ${clip.horizon}`;
+  document.querySelector("#modal-title").textContent = clip.task;
+}
+
+function initResultTabs() {
+  const buttons = document.querySelectorAll("[data-result-tab]");
+  const panes = document.querySelectorAll("[data-pane]");
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = button.dataset.resultTab;
+      buttons.forEach((candidate) =>
+        candidate.classList.toggle("active", candidate === button),
+      );
+      panes.forEach((pane) => {
+        const active = pane.dataset.pane === target;
+        pane.classList.toggle("active", active);
+        pane.hidden = !active;
+      });
+    });
+  });
+}
+
+function initFigureModal() {
+  const modal = document.querySelector("#figure-modal");
+  const modalImg = document.querySelector("#figure-modal-img");
+
+  document.querySelectorAll("[data-expand-src]").forEach((button) => {
+    button.addEventListener("click", () => {
+      modalImg.src = button.dataset.expandSrc;
+      modalImg.alt = button.dataset.expandAlt || "Expanded figure";
+      modal.showModal();
+      document.body.classList.add("modal-open");
+    });
+  });
+
+  modal.querySelector(".modal-close").addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.close();
+  });
+  modal.addEventListener("close", () => document.body.classList.remove("modal-open"));
+}
+
+initRevealAnimations();
+initHeader();
+initHeroDemo();
+initGallery();
+initMediaModal();
+initResultTabs();
+initFigureModal();
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Model weights, stats, and VAE downloads
+/checkpoints/
+/stats/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# Training and inference artifacts
+/outputs/
+/samples/
+/evals/
+wandb/
+*.log
+
+# Local datasets and caches
+/data/
+/datasets/
+filter_cache/
+
+# Editor and OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Wan2.1 weights (symlink used by the LongLive / Self Forcing wrappers)
+/wan_models
+
+# VGGT source for the Sekai turn evaluation (git clone https://github.com/facebookresearch/vggt.git third_party/vggt)
+/third_party/

@@ -1,0 +1,265 @@
+{
+ "source": "TEMPORARY split (authors' 481 -> 32 list not yet received). Do NOT mix with the paper's Table 2 numbers; every compared model must be re-evaluated on this split.",
+ "rule": {
+  "base": "32 evenly spaced episodes of the first reversible held-out pool (episode >= 55000, 240-600 frames)",
+  "replacement": "an excluded base episode is replaced by the next eligible pool episode",
+  "irreversible_regex": "\\b(pour\\w*|wip\\w*|scrub\\w*|fold\\w*|unfold\\w*|open\\w*|clos\\w*|drawer|cabinet|door|lid|cap|faucet|tap|spill|stack\\w*|turn\\w*|flip\\w*|press\\w*|push\\w*|cut\\w*|wash\\w*|clean\\w*|scoop\\w*|stir\\w*|unzip\\w*|zip\\w*|hang\\w*|drop\\w*|throw\\w*|bin|trash\\w*|garbage|bag\\w*|laundry|cloth\\w*|towel\\w*|shirt\\w*|shorts|jersey|sock\\w*|napkin\\w*|paper\\w*|tissue\\w*|blanket\\w*|plush\\w*|pillow\\w*|cushion\\w*|tape)\\b",
+  "manual_exclusions": {
+   "55511": "deformable (shorts into a laundry bag)",
+   "55571": "deformable (jersey over a bottle)",
+   "56565": "deformable (plastic bag)",
+   "57108": "drop into a bin on the floor",
+   "57395": "scrubbing (wiping)",
+   "55064": "deformable (plush toy)",
+   "55366": "deformable (pillow)",
+   "57310": "deformable (plush toy)",
+   "57479": "deformable (plush toys)",
+   "55200": "sticky tape",
+   "55683": "deformable (snack packets)",
+   "55069": "plugging into an extension cord (deformable cable)"
+  },
+  "kept_on_purpose": "Rigid pick-and-place into containers or onto other objects (e.g. 55444, 56499, 57558, 57669, 55575; block stacking 56028) is kept: played backwards it is again a rigid pick-and-place."
+ },
+ "pool_size": 366,
+ "replaced": [
+  {
+   "removed": 55064,
+   "reason": "deformable (plush toy)",
+   "task": "Pick up the red plush toy from the basket and put it in the orange cup.",
+   "replacement": 55074,
+   "replacement_task": "Remove one marker from the orange bowl"
+  },
+  {
+   "removed": 55199,
+   "reason": "fails task filter",
+   "task": "Move the orange case forward",
+   "replacement": 55208,
+   "replacement_task": "Remove the tongs from the plastic and put them on the table"
+  },
+  {
+   "removed": 55366,
+   "reason": "deformable (pillow)",
+   "task": "Move the blue pillow to the right.",
+   "replacement": 55377,
+   "replacement_task": "Remove the pen from the mug cup"
+  },
+  {
+   "removed": 55511,
+   "reason": "deformable (shorts into a laundry bag)",
+   "task": "Pick the white shorts on the sofa and put them in the laundry bag",
+   "replacement": 55514,
+   "replacement_task": "Move the wooden spoon from the left side of the stove to the right side"
+  },
+  {
+   "removed": 55571,
+   "reason": "deformable (jersey over a bottle)",
+   "task": "Remove the jersey from the top of the bottle",
+   "replacement": 55575,
+   "replacement_task": "Put one black ring inside the blue gameboard."
+  },
+  {
+   "removed": 55683,
+   "reason": "deformable (snack packets)",
+   "task": "Move two water bottles and the two packets to the right",
+   "replacement": 55685,
+   "replacement_task": "Move the black tray to the right and move the white bowl to the left"
+  },
+  {
+   "removed": 56565,
+   "reason": "deformable (plastic bag)",
+   "task": "Remove the circular object with tape from the plastic bag",
+   "replacement": 56567,
+   "replacement_task": "Remove the marker from the cup"
+  },
+  {
+   "removed": 57108,
+   "reason": "drop into a bin on the floor",
+   "task": "Place two empty water bottles from the right side of the counter into the bin on the floor",
+   "replacement": 57123,
+   "replacement_task": "Move mug from the white plate to the table"
+  },
+  {
+   "removed": 57310,
+   "reason": "deformable (plush toy)",
+   "task": "Pick up the strawberry plush toy from the bowl and put it in the blue container",
+   "replacement": 57311,
+   "replacement_task": "Put the spoon into the can"
+  },
+  {
+   "removed": 57395,
+   "reason": "scrubbing (wiping)",
+   "task": "Take the object and scrub the inside of the jug",
+   "replacement": 57397,
+   "replacement_task": "Put the transparent and stripped rings in the box, then remove the orange ring from the box and move the box behind"
+  },
+  {
+   "removed": 57477,
+   "reason": "fails task filter",
+   "task": "Remove one paper from the clear stand.",
+   "replacement": 57482,
+   "replacement_task": "Remove the teacup from the blue bowl and place it on the right side of the counter."
+  }
+ ],
+ "episodes": [
+  {
+   "episode_index": 55002,
+   "length": 478,
+   "task": "separate the cups"
+  },
+  {
+   "episode_index": 55074,
+   "length": 385,
+   "task": "Remove one marker from the orange bowl"
+  },
+  {
+   "episode_index": 55113,
+   "length": 342,
+   "task": "Move the blue plastic saucer to the far right of the table"
+  },
+  {
+   "episode_index": 55208,
+   "length": 303,
+   "task": "Remove the tongs from the plastic and put them on the table"
+  },
+  {
+   "episode_index": 55276,
+   "length": 316,
+   "task": "Pick up the small white object and put it on the countertop."
+  },
+  {
+   "episode_index": 55377,
+   "length": 323,
+   "task": "Remove the pen from the mug cup"
+  },
+  {
+   "episode_index": 55444,
+   "length": 265,
+   "task": "Put the pencils inside the box"
+  },
+  {
+   "episode_index": 55514,
+   "length": 282,
+   "task": "Move the wooden spoon from the left side of the stove to the right side"
+  },
+  {
+   "episode_index": 55575,
+   "length": 254,
+   "task": "Put one black ring inside the blue gameboard."
+  },
+  {
+   "episode_index": 55685,
+   "length": 544,
+   "task": "Move the black tray to the right and move the white bowl to the left"
+  },
+  {
+   "episode_index": 55754,
+   "length": 510,
+   "task": "Put the marker in the glass then put it back on the table"
+  },
+  {
+   "episode_index": 55815,
+   "length": 255,
+   "task": "Pick up the folk from the table and put it in the bowl"
+  },
+  {
+   "episode_index": 55909,
+   "length": 406,
+   "task": "Put the toys into the bowl."
+  },
+  {
+   "episode_index": 56028,
+   "length": 249,
+   "task": "Put the pink block onto the green block"
+  },
+  {
+   "episode_index": 56124,
+   "length": 291,
+   "task": "Remove the brown object from the top compartment of the clear case on the left and put it on the table"
+  },
+  {
+   "episode_index": 56205,
+   "length": 277,
+   "task": "Move the black pot to the left"
+  },
+  {
+   "episode_index": 56290,
+   "length": 357,
+   "task": "Move the green and purple objects from the bowl to the plate respectively"
+  },
+  {
+   "episode_index": 56398,
+   "length": 358,
+   "task": "Remove the green and orange cups from the tray"
+  },
+  {
+   "episode_index": 56499,
+   "length": 333,
+   "task": "Place the two small books inside the black box"
+  },
+  {
+   "episode_index": 56567,
+   "length": 261,
+   "task": "Remove the marker from the cup"
+  },
+  {
+   "episode_index": 56657,
+   "length": 378,
+   "task": "Pick up the object and put it back down"
+  },
+  {
+   "episode_index": 56744,
+   "length": 241,
+   "task": "Put the knife into the bowl"
+  },
+  {
+   "episode_index": 56829,
+   "length": 311,
+   "task": "Pick the tennis ball up and place it on the left armrest of the couch"
+  },
+  {
+   "episode_index": 56972,
+   "length": 260,
+   "task": "Pick up the black mug and place it upright on the table"
+  },
+  {
+   "episode_index": 57050,
+   "length": 359,
+   "task": "Pick up the purple marker and move it to the middle of the surface, pick up the blue marker and move it to the middle of the surface"
+  },
+  {
+   "episode_index": 57123,
+   "length": 322,
+   "task": "Move mug from the white plate to the table"
+  },
+  {
+   "episode_index": 57218,
+   "length": 330,
+   "task": "Put the dark green thing on the ring toss"
+  },
+  {
+   "episode_index": 57311,
+   "length": 261,
+   "task": "Put the spoon into the can"
+  },
+  {
+   "episode_index": 57397,
+   "length": 435,
+   "task": "Put the transparent and stripped rings in the box, then remove the orange ring from the box and move the box behind"
+  },
+  {
+   "episode_index": 57482,
+   "length": 252,
+   "task": "Remove the teacup from the blue bowl and place it on the right side of the counter."
+  },
+  {
+   "episode_index": 57558,
+   "length": 246,
+   "task": "Put the blue block inside the bigger block"
+  },
+  {
+   "episode_index": 57669,
+   "length": 422,
+   "task": "Put the yellow objects inside the wooden box"
+  }
+ ]
+}
