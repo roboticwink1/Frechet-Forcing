@@ -1,8 +1,6 @@
 <div align="center">
 
-# Fréchet Forcing
-
-Distribution-level supervision for long-horizon streaming world models, trained from short clips.
+# Fréchet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models from Short Clips
 
 **No teacher. No online critic. No long videos.**
 
@@ -20,8 +18,12 @@ Previews below are a few seconds from the rollouts. Click a preview, or open the
 
 | DROID · 4,001 frames | Sekai · 60s | LingBot · Sekai |
 | :---: | :---: | :---: |
-| [![DROID](docs/assets/demo_droid.gif)](https://roboticwink1.github.io/Frechet-Forcing/droid_demo/clips/grid_ultra_4001f_set1/cell_00_ep55006.mp4) | [![Sekai](docs/assets/demo_sekai.gif)](https://roboticwink1.github.io/Frechet-Forcing/camera_demo/clips/grid_60s_set1/cell_04_00700200003_0048481_0050281.mp4) | [![LingBot](docs/assets/demo_lingbot.gif)](https://roboticwink1.github.io/Frechet-Forcing/lingbot/clip0090_base_ff.mp4) |
-| Marker and mug. Around frame 2,000. | Twilight coast. | Left: Base. Right: Fréchet Forcing. |
+| [![DROID, marker and mug](docs/assets/demo_droid.gif)](https://roboticwink1.github.io/Frechet-Forcing/droid_demo/clips/grid_ultra_4001f_set1/cell_00_ep55006.mp4) | [![Sekai, twilight coast](docs/assets/demo_sekai.gif)](https://roboticwink1.github.io/Frechet-Forcing/camera_demo/clips/grid_60s_set1/cell_04_00700200003_0048481_0050281.mp4) | [![LingBot, snowy forest](docs/assets/demo_lingbot.gif)](https://roboticwink1.github.io/Frechet-Forcing/lingbot/clip0090_base_ff.mp4) |
+| Remove the blue marker from the red mug. | Twilight coastline. | Snowy forest. Left: Base. Right: ours. |
+| [![DROID, container in the sink](docs/assets/demo_droid_sink.gif)](https://roboticwink1.github.io/Frechet-Forcing/droid_demo/clips/grid_ultra_4001f_set1/cell_01_ep55121.mp4) | [![Sekai, alpine lake](docs/assets/demo_sekai_lake.gif)](https://roboticwink1.github.io/Frechet-Forcing/camera_demo/clips/grid_60s_set1/cell_02_00500100003_0001050_0002850.mp4) | [![LingBot, snowy bridge](docs/assets/demo_lingbot_bridge.gif)](https://roboticwink1.github.io/Frechet-Forcing/lingbot/clip0085_base_ff.mp4) |
+| Put the white container in the sink. | Snowy alpine lake. | Snowy bridge. Left: Base. Right: ours. |
+| [![DROID, stacked blocks](docs/assets/demo_droid_blocks.gif)](https://roboticwink1.github.io/Frechet-Forcing/droid_demo/clips/grid_ultra_4001f_set1/cell_08_ep57090.mp4) | [![Sekai, palm shoreline](docs/assets/demo_sekai_palm.gif)](https://roboticwink1.github.io/Frechet-Forcing/camera_demo/clips/grid_60s_set1/cell_05_00100100003_0005582_0007382.mp4) | [![LingBot, village path](docs/assets/demo_lingbot_village.gif)](https://roboticwink1.github.io/Frechet-Forcing/lingbot/clip0125_base_ff.mp4) |
+| Stack the green, orange, and navy blocks. | Tropical palm shoreline. | Village path. Left: Base. Right: ours. |
 
 ## Method
 
